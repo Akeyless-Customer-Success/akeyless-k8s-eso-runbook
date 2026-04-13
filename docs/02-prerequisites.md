@@ -6,7 +6,7 @@ Complete all items in this checklist before proceeding with the integration.
 
 - [ ] Akeyless account with access to create auth methods, roles, and access policies
 - [ ] At least one Akeyless Gateway deployed and accessible from your Kubernetes clusters
-- [ ] Gateway API URL noted (e.g., `https://gateway.example.com:8081`)
+- [ ] Gateway API URL noted (e.g., `https://gateway.example.com:8000/api/v2`)
 - [ ] Akeyless CLI installed and authenticated
 
 ### Verify Akeyless CLI
@@ -34,7 +34,7 @@ Authentication succeeded.
 ### Verify Gateway Connectivity
 
 ```bash
-curl -s https://<GATEWAY_URL>:8081/status | jq .
+curl -s https://<GATEWAY_URL>:8000/status | jq .
 ```
 
 **Expected output:**
@@ -113,7 +113,7 @@ Terraform v1.3.x
 
 | Source | Destination | Port | Protocol | Purpose |
 |---|---|---|---|---|
-| K8s cluster (ESO pods) | Akeyless Gateway | 8081 | HTTPS | API calls (auth + secret fetch) |
+| K8s cluster (ESO pods) | Akeyless Gateway | 8000 or 8080 | HTTPS/HTTP | API calls (auth + secret fetch) |
 | Akeyless Gateway | K8s API server | 443 | HTTPS | TokenReview API (token validation) |
 | Akeyless Gateway | api.akeyless.io | 443 | HTTPS | Akeyless SaaS backend |
 
@@ -141,7 +141,7 @@ Before you begin, collect the following for each cluster you want to onboard:
 | `cluster_name` | Friendly name for the cluster | `prod-rke-us-east` |
 | `k8s_api_server_url` | Kubernetes API server URL | `https://10.0.1.100:6443` |
 | `k8s_ca_cert` | Base64-encoded CA certificate of the K8s API server | (see extraction script) |
-| `gateway_url` | Akeyless Gateway API URL | `https://gateway.example.com:8081` |
+| `gateway_url` | Akeyless Gateway API URL | `https://gateway.example.com:8000/api/v2` |
 | `akeyless_access_id` | Access ID for Akeyless admin | `p-xxxxxxxxxx` |
 | `token_reviewer_jwt` | Long-lived JWT for TokenReview API calls | (see cluster setup docs) |
 

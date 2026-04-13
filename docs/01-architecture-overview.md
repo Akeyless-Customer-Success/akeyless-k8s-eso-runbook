@@ -117,13 +117,13 @@ For organizations running multiple Kubernetes clusters across different distribu
 
 ## Network Requirements
 
-ESO in each cluster must be able to reach the Akeyless Gateway over HTTPS (port 8081 for the API by default). The Gateway must be able to reach:
+ESO in each cluster must be able to reach the Akeyless Gateway over HTTPS (port 8000 with `/api/v2` path, or the internal service on port 8080 for same-cluster deployments). The Gateway must be able to reach:
 
 - The Kubernetes API server of each cluster (for TokenReview validation) on port 443.
 - The Akeyless SaaS API (`api.akeyless.io`) on port 443.
 
 ```
-K8s Cluster (ESO) --HTTPS:8081--> Akeyless Gateway --HTTPS:443--> api.akeyless.io
+K8s Cluster (ESO) --HTTPS:8000/api/v2--> Akeyless Gateway --HTTPS:443--> api.akeyless.io
                                          |
                                          +--HTTPS:443--> K8s API Server (TokenReview)
 ```

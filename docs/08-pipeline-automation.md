@@ -69,7 +69,7 @@ module "akeyless_k8s_auth" {
   k8s_api_server       = var.k8s_api_server
   k8s_ca_cert          = var.k8s_ca_cert
   token_reviewer_jwt   = var.token_reviewer_jwt
-  gateway_url          = "https://gateway.example.com:8081"
+  gateway_url          = "https://gateway.example.com:8000/api/v2"
   bound_namespaces     = ["external-secrets"]
   bound_sa_names       = ["external-secrets"]
   secret_access_paths  = ["/production/*"]
@@ -111,7 +111,7 @@ module "akeyless_k8s_auth" {
   k8s_api_server       = each.value.k8s_api_server
   k8s_ca_cert          = each.value.k8s_ca_cert
   token_reviewer_jwt   = each.value.token_reviewer_jwt
-  gateway_url          = "https://gateway.example.com:8081"
+  gateway_url          = "https://gateway.example.com:8000/api/v2"
   bound_namespaces     = ["external-secrets"]
   bound_sa_names       = ["external-secrets"]
   secret_access_paths  = each.value.secret_paths
@@ -134,6 +134,7 @@ Outputs:
 
 auth_method_access_id = "p-xxxxxxxxxx"
 auth_method_path      = "/k8s-auth/prod-rke-us-east"
+k8s_auth_config_name  = "prod-rke-us-east-k8s-config"
 role_name             = "/k8s-roles/prod-rke-us-east-eso-role"
 ```
 
@@ -162,11 +163,11 @@ Use the Terraform output to populate the ClusterSecretStore:
 
 ```bash
 AUTH_METHOD_ACCESS_ID=$(terraform output -raw auth_method_access_id)
-AUTH_METHOD_PATH=$(terraform output -raw auth_method_path)
-GATEWAY_URL="https://gateway.example.com:8081"
+K8S_AUTH_CONFIG_NAME=$(terraform output -raw k8s_auth_config_name)
+GATEWAY_URL="https://gateway.example.com:8000/api/v2"
 
 kubectl apply -f - <<EOF
-apiVersion: external-secrets.io/v1beta1
+apiVersion: external-secrets.io/v1
 kind: ClusterSecretStore
 metadata:
   name: akeyless
@@ -180,7 +181,7 @@ spec:
       authSecretRef:
         kubernetesAuth:
           accessID: "${AUTH_METHOD_ACCESS_ID}"
-          k8sConfName: "${AUTH_METHOD_PATH}"
+          k8sConfName: "${K8S_AUTH_CONFIG_NAME}"
           serviceAccountRef:
             name: "external-secrets"
             namespace: "external-secrets"
@@ -209,7 +210,7 @@ echo "PASS: ClusterSecretStore is ready"
 
 # Create a test ExternalSecret
 kubectl apply -f - <<'EOF'
-apiVersion: external-secrets.io/v1beta1
+apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
   name: pipeline-validation-test
@@ -320,18 +321,18 @@ jobs:
           ACCESS_ID=$(terraform output -raw auth_method_access_id)
           AUTH_PATH=$(terraform output -raw auth_method_path)
           kubectl apply -f - <<EOF
-          apiVersion: external-secrets.io/v1beta1
+          apiVersion: external-secrets.io/v1
           kind: ClusterSecretStore
           metadata:
             name: akeyless
           spec:
             provider:
               akeyless:
-                akeylessGWApiURL: "https://gateway.example.com:8081"
+                akeylessGWApiURL: "https://gateway.example.com:8000/api/v2"
                 authSecretRef:
                   kubernetesAuth:
                     accessID: "${ACCESS_ID}"
-                    k8sConfName: "${AUTH_PATH}"
+                    k8sConfName: "${K8S_AUTH_CONFIG_NAME}"
                     serviceAccountRef:
                       name: "external-secrets"
                       namespace: "external-secrets"
@@ -352,7 +353,7 @@ stages:
 
 variables:
   CLUSTER_NAME: ""
-  GATEWAY_URL: "https://gateway.example.com:8081"
+  GATEWAY_URL: "https://gateway.example.com:8000/api/v2"
 
 extract-params:
   stage: prepare

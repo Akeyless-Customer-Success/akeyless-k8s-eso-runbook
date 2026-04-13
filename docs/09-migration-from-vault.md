@@ -145,18 +145,18 @@ Create a temporary `ClusterSecretStore` for Akeyless (alongside the existing Vau
 
 ```bash
 kubectl apply -f - <<'EOF'
-apiVersion: external-secrets.io/v1beta1
+apiVersion: external-secrets.io/v1
 kind: ClusterSecretStore
 metadata:
   name: akeyless-validation
 spec:
   provider:
     akeyless:
-      akeylessGWApiURL: "https://<GATEWAY_URL>:8081"
+      akeylessGWApiURL: "https://<GATEWAY_URL>:8000/api/v2"
       authSecretRef:
         kubernetesAuth:
           accessID: "<AUTH_METHOD_ACCESS_ID>"
-          k8sConfName: "/k8s-auth/<CLUSTER_NAME>"
+          k8sConfName: "<CLUSTER_NAME>-k8s-config"
           serviceAccountRef:
             name: "external-secrets"
             namespace: "external-secrets"
@@ -167,7 +167,7 @@ Create validation ExternalSecrets that read from Akeyless (do NOT replace the Va
 
 ```bash
 kubectl apply -f - <<'EOF'
-apiVersion: external-secrets.io/v1beta1
+apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
   name: validation-db-password
@@ -251,7 +251,7 @@ kubectl delete clustersecretstore akeyless-validation
 kubectl get clustersecretstore vault -o yaml > vault-css-backup.yaml
 kubectl delete clustersecretstore vault
 kubectl apply -f - <<'EOF'
-apiVersion: external-secrets.io/v1beta1
+apiVersion: external-secrets.io/v1
 kind: ClusterSecretStore
 metadata:
   name: vault-backup

@@ -35,7 +35,7 @@ resource "akeyless_auth_method_k8s" "this" {
 resource "akeyless_k8s_auth_config" "this" {
   count = var.configure_k8s_auth ? 1 : 0
 
-  name               = "/k8s-auth/${var.cluster_name}"
+  name               = "${var.cluster_name}-k8s-config"
   access_id          = akeyless_auth_method_k8s.this.access_id
   k8s_host           = var.k8s_api_server
   k8s_ca_cert        = var.k8s_ca_cert

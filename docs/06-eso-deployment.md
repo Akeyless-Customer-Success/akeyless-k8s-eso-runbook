@@ -108,7 +108,7 @@ spec:
       # Same cluster (recommended) — use the gateway's internal service:
       akeylessGWApiURL: "http://<RELEASE_NAME>-akeyless-gateway-internal.<GATEWAY_NAMESPACE>.svc:8080"
       # Different cluster — use the gateway's external URL (ingress/load balancer):
-      # akeylessGWApiURL: "https://<GATEWAY_EXTERNAL_URL>"
+      # akeylessGWApiURL: "https://<GATEWAY_EXTERNAL_URL>:8000/api/v2"
       authSecretRef:
         kubernetesAuth:
           accessID: "<AUTH_METHOD_ACCESS_ID>"
@@ -119,7 +119,7 @@ spec:
 EOF
 ```
 
-> **Important:** ESO must reach the gateway's V2 API on a port that serves the `/kubernetes/auth` endpoint. The gateway's **internal** service (port 8080) serves this endpoint. The main API proxy (port 8000) does NOT serve the K8s auth endpoint. If using an external URL, ensure it routes to the correct backend port.
+> **Important:** ESO must reach the gateway's V2 API on a port that serves the `/kubernetes/auth` endpoint. For same-cluster deployments, the gateway's internal service on port 8080 provides the most reliable connectivity. For cross-cluster or external access, use the gateway URL on port 8000 with the `/api/v2` path.
 
 > **Note:** The `k8sConfName` is the name given to the `gateway-create-k8s-auth-config` configuration, not the auth method path.
 

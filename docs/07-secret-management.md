@@ -9,7 +9,7 @@ This document covers patterns for creating ExternalSecrets, RBAC mapping strateg
 Static secrets are the most common type -- API keys, database passwords, configuration values:
 
 ```yaml
-apiVersion: external-secrets.io/v1beta1
+apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
   name: app-database-credentials
@@ -40,7 +40,7 @@ spec:
 Dynamic secrets are generated on-demand by Akeyless (e.g., temporary database credentials):
 
 ```yaml
-apiVersion: external-secrets.io/v1beta1
+apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
   name: app-dynamic-db-creds
@@ -66,7 +66,7 @@ spec:
 Rotated secrets are managed by Akeyless' automatic rotation:
 
 ```yaml
-apiVersion: external-secrets.io/v1beta1
+apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
   name: app-rotated-api-key
@@ -90,7 +90,7 @@ spec:
 Use templates to format secret values into configuration files:
 
 ```yaml
-apiVersion: external-secrets.io/v1beta1
+apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
   name: app-config
@@ -137,7 +137,7 @@ spec:
 For TLS certificates stored in Akeyless:
 
 ```yaml
-apiVersion: external-secrets.io/v1beta1
+apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
   name: app-tls-cert
@@ -244,7 +244,7 @@ akeyless assoc-role-am \
 For strict multi-tenancy, use namespace-scoped `SecretStore` instead of `ClusterSecretStore`:
 
 ```yaml
-apiVersion: external-secrets.io/v1beta1
+apiVersion: external-secrets.io/v1
 kind: SecretStore
 metadata:
   name: akeyless-app-a
@@ -252,11 +252,11 @@ metadata:
 spec:
   provider:
     akeyless:
-      akeylessGWApiURL: "https://<GATEWAY_URL>:8081"
+      akeylessGWApiURL: "https://<GATEWAY_URL>:8000/api/v2"
       authSecretRef:
         kubernetesAuth:
           accessID: "<APP_A_AUTH_METHOD_ACCESS_ID>"
-          k8sConfName: "/k8s-auth/prod-rke-us-east"
+          k8sConfName: "prod-rke-us-east-k8s-config"
           serviceAccountRef:
             name: "app-a-eso-sa"
             namespace: "app-a"

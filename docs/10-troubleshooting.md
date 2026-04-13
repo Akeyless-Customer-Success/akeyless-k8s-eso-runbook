@@ -42,7 +42,7 @@ akeyless   5m    Error    ReadWrite      False
 ```bash
 # Test connectivity from inside the cluster
 kubectl run test-connectivity --rm -it --image=curlimages/curl --restart=Never -- \
-  curl -sk https://<GATEWAY_URL>:8081/status
+  curl -sk https://<GATEWAY_URL>:8000/status
 ```
 
 **Expected:** JSON response with `"status": "running"`.
@@ -67,8 +67,8 @@ Look for messages like:
 
 **Fix:**
 - Verify the `accessID` in the ClusterSecretStore matches the auth method's access ID
-- Verify the `k8sConfName` matches the auth method path in Akeyless
-- Check that the ESO ServiceAccount name and namespace are in the auth method's `bound-namespace` and `bound-service-account-names`
+- Verify the `k8sConfName` matches the gateway K8s auth config name (the `--name` from `gateway-create-k8s-auth-config`)
+- Check that the ESO ServiceAccount name and namespace are in the auth method's `bound-namespaces` and `bound-sa-names`
 
 ```bash
 # Verify the auth method configuration
@@ -97,10 +97,11 @@ sleep 5
 NEW_JWT=$(kubectl get secret gateway-token-reviewer-token -n kube-system \
   -o jsonpath='{.data.token}' | base64 -d)
 
-# Update the Akeyless auth method
-akeyless update-auth-method-k8s \
-  --name "/k8s-auth/<CLUSTER_NAME>" \
-  --token "$NEW_JWT"
+# Update the gateway K8s auth config
+akeyless gateway-update-k8s-auth-config \
+  --name "<CLUSTER_NAME>-k8s-config" \
+  --gateway-url "$GATEWAY_URL" \
+  --token-reviewer-jwt "$NEW_JWT"
 ```
 
 ## Issue: ExternalSecret Shows "SecretSyncedError"
@@ -268,7 +269,7 @@ The CA certificate configured in the Akeyless auth method does not match the clu
 CURRENT_CA=$(kubectl config view --raw -o jsonpath='{.clusters[0].cluster.certificate-authority-data}')
 
 # Update the auth method
-akeyless update-auth-method-k8s \
+akeyless auth-method update k8s \
   --name "/k8s-auth/<CLUSTER_NAME>" \
   --k8s-ca-cert "$CURRENT_CA"
 ```
@@ -380,7 +381,7 @@ akeyless gateway-create-k8s-auth-config \
   --name "<CONFIG_NAME>" \
   --gateway-url "https://<GATEWAY_URL>:8000" \
   --access-id "<AUTH_METHOD_ACCESS_ID>" \
-  --signing-key "<K8S_CA_CERT>" \
+  --signing-key "$PRV_KEY" \
   --token-reviewer-jwt "<JWT>" \
   --k8s-host "https://<K8S_API_SERVER>:443" \
   --disable-issuer-validation true
@@ -390,7 +391,7 @@ akeyless gateway-create-k8s-auth-config \
 
 ### Symptoms
 
-Running `akeyless create-auth-method-k8s` does not accept flags like `--token`, `--k8s-host`, or `--disable-issuer-validation`.
+Running `akeyless auth-method create k8s` does not accept flags like `--token`, `--k8s-host`, or `--disable-issuer-validation`.
 
 ### Cause
 
@@ -402,7 +403,7 @@ Create the auth method first, then configure the gateway K8s auth separately:
 
 ```bash
 # Step 1: Create the K8s auth method
-akeyless create-auth-method-k8s \
+akeyless auth-method create k8s \
   --name "/k8s-auth/<CLUSTER_NAME>" \
   --bound-namespaces "external-secrets" \
   --bound-sa-names "external-secrets"
@@ -412,7 +413,7 @@ akeyless gateway-create-k8s-auth-config \
   --name "<CLUSTER_NAME>-k8s-config" \
   --gateway-url "https://<GATEWAY_URL>:8000" \
   --access-id "<AUTH_METHOD_ACCESS_ID>" \
-  --signing-key "<K8S_CA_CERT>" \
+  --signing-key "$PRV_KEY" \
   --token-reviewer-jwt "<JWT>" \
   --k8s-host "https://<K8S_API_SERVER>:443"
 ```

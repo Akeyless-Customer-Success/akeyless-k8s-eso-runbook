@@ -55,7 +55,7 @@ variable "token_reviewer_jwt" {
 variable "gateway_url" {
   description = "Akeyless Gateway API URL"
   type        = string
-  default     = "https://gateway.example.com:8081"
+  default     = "https://gateway.example.com:8000/api/v2"
 }
 
 variable "secret_access_paths" {
